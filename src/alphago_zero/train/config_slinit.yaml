@@ -1,0 +1,64 @@
+# 15x15 렌주 AlphaGo Zero 학습 설정 (단일 Dual-Head ResNet + 배치 병렬 MCTS)
+# SL 초기화(--init-from) 알파고 제로 run 설정. config.yaml과의 차이: output_dir, temp_threshold(12→6).
+
+output_dir: checkpoints/alphago_zero_slinit_t6
+
+# 상태 인코더 & 모델 아키텍처
+history_mode: compact       # compact(4ch) | board_history(2*history_steps+1 ch)
+history_steps: 8            # history_mode=board_history일 때 사용
+include_forbidden: true     # 흑 금수 위치 채널 (흑/백 차례 모두, 규칙에서 계산되는 정보)
+channels: 128
+num_blocks: 10
+policy_head_channels: 32
+value_head_channels: 32
+value_hidden_dim: 256
+
+# 자가 대국 (Batched Multi-Game MCTS)
+iterations: 1500
+games_per_iter: 64
+self_play_batch_games: 64      # self_play_workers=0일 때 메인 프로세스 풀 크기
+self_play_workers: 3           # 상주 자가 대국 워커 수 (CPU 병목 분산, 워커당 RAM ~1.7GB)
+self_play_worker_batch: 32     # 워커 1개가 동시에 진행하는 게임 수
+self_play_sims: 640
+c_puct: 1.5
+dirichlet_alpha: 0.05          # 논문 스케일 α ≈ 10/합법수(225) ≈ 0.045 (바둑 0.03)
+dirichlet_epsilon: 0.25
+temp_threshold: 6              # 초반 τ=1 구간: SL 초기화 자가대국 평균 ~40수의 ~15% (12수면 대국 대부분이 무작위 구간)
+random_opening_prob: 0.5    # 50% 확률로 표준 렌주 26주형(3수 오프닝)에서 시작
+resign_threshold: null      # 활성화 시 예: -0.95
+resign_consecutive_moves: 3
+resign_disable_prob: 0.1
+limited_tactics_prob: 0.25     # 이 비율의 판은 VCF/VCT 필승 탐색을 끔 (즉승·4 방어·패배 확정만 유지) → 버티는 수의 가치 학습
+
+# 리플레이 버퍼 & 최적화 (논문: SGD momentum 0.9 + 단계적 lr 감소 + L2 1e-4)
+buffer_size: 100000
+min_buffer_size: 2048
+augment: true
+train_steps_per_iter: 40       # 국면당 평균 재사용 ~5회 (기존 80 → ~10회)
+batch_size: 256
+optimizer: sgd              # adamw | sgd
+lr: 0.001                   # 논문 1e-2 @ batch 2048 → batch 256 선형 환산 ≈ 1.25e-3
+min_lr: 0.00002             # lr_schedule=cosine일 때만 사용
+lr_schedule: step           # cosine | step
+lr_milestones: [850, 1300]  # 해당 회차부터 lr *= lr_gamma (논문 70만 스텝 중 40만/60만 지점 비율)
+lr_gamma: 0.1
+momentum: 0.9               # optimizer=sgd 선택 시 사용
+weight_decay: 0.0001
+grad_clip: 1.0
+value_loss_weight: 1.0
+
+# 아레나 게이트키핑 (Candidate vs Best)
+eval_interval: 20           # 판수를 늘린 대신 평가 주기를 늘려 총비용 유지
+eval_games: 200             # 20판은 동급 모델도 ~41% 확률로 55% 통과 (논문 400판)
+eval_batch_games: 100
+eval_sims: 480
+eval_temp_moves: 4
+eval_temperature: 0.5
+promote_threshold: 0.55
+reset_candidate_on_reject: false
+
+# 실행 설정
+device: auto
+amp: true
+seed: 42
+save_buffer_interval: 3

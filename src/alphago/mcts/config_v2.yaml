@@ -1,0 +1,32 @@
+# AlphaGo 1 스타일 15x15 렌주 MCTS 탐색 설정 (v2 체크포인트: 코퍼스 + D4 증강 재학습)
+
+# 체크포인트 경로
+# AlphaGo 1 논문에서는 탐색 사전확률(Prior)로 RL 정책보다 분포가 넓은 SL 정책(p_sigma)을 사용합니다.
+# 필요 시 checkpoints/alphago_v2/rl_policy/best.pt 로 교체하여 비교할 수 있습니다.
+policy_checkpoint: checkpoints/alphago_v2/sl_policy/best.pt
+value_checkpoint: checkpoints/alphago_v2/value_network_sp100k/best.pt  # 자가대국 10만 판 버전 채택 (2026-12-08)
+rollout_checkpoint: checkpoints/alphago_v2/roll_policy/best.pt
+
+# MCTS 탐색 예산
+num_simulations: 400
+time_limit: null  # 초 단위 (예: 3.0). null이면 num_simulations 기준 종료
+
+# AlphaGo 1 하이퍼파라미터
+c_puct: 1.5
+mixing_lambda: 0.5         # V(s_L) = (1 - lambda) * v_theta(s_L) + lambda * z_L
+policy_temperature: 1.0    # 사전확률 softmax 온도 (beta)
+move_temperature: 0.0      # 루트 최종 착수 선택 온도 (0.0 = 최다 방문수 결정적 선택)
+expand_threshold: 0        # 리프 확장 방문 임계값 (0 = 첫 방문 시 즉시 확장)
+
+# 고속 롤아웃 설정
+rollout_temperature: 1.0
+max_rollout_steps: 225
+rollout_device: cpu        # 초경량 21K CNN은 배치 1 기준 CPU가 GPU 커널 오버헤드보다 빠름
+
+# 루트 탐색 다양성 (선택적 Dirichlet 노이즈, 0.0이면 비활성)
+dirichlet_alpha: 0.3
+dirichlet_epsilon: 0.0
+
+# 실행 장치 설정
+device: auto
+seed: null

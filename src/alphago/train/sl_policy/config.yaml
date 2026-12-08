@@ -1,0 +1,34 @@
+# 15x15 렌주 SL 정책 네트워크 학습 설정
+
+data_dir: dataset/processed
+output_dir: checkpoints/alphago/sl_policy
+
+# 상태 인코더
+history_len: 4
+include_forbidden: false
+
+# 모델 아키텍처
+channels: 128
+num_blocks: 8
+policy_head_channels: 2
+
+# 학습 하이퍼파라미터
+epochs: 15
+batch_size: 512
+lr: 0.001
+min_lr: 0.00001
+weight_decay: 0.0001
+label_smoothing: 0.0
+grad_clip: 1.0
+
+# 데이터셋 및 로더
+num_workers: 4
+min_move_idx: 0
+rated_only: false
+
+# 실행 설정
+device: auto
+amp: true
+seed: 42
+log_interval: 200
+eval_test: true

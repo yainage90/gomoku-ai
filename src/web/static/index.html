@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>오목 AI · RENJU STUDIO</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 미니멀 헤더 -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <span class="emblem-stone black"></span>
+          <span class="emblem-stone white"></span>
+        </div>
+        <div class="brand-text">
+          <h1>오목 <span class="brand-accent">AI</span></h1>
+          <span class="brand-sub">15×15 렌주 · AlphaGo 1 &amp; Zero</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-rules" class="icon-btn" title="렌주룰 안내" aria-label="렌주룰 안내">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span class="btn-label">규칙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 대국 스테이지 -->
+    <main class="stage">
+      <!-- 보드 영역 -->
+      <section class="board-section">
+        <div class="board-frame" id="board-frame">
+          <canvas id="gomoku-canvas" aria-label="15x15 오목판"></canvas>
+          <!-- 토스트 알림 -->
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+          <!-- 바둑판 중앙 게임 시작 오버레이 -->
+          <div id="start-overlay" class="start-overlay">
+            <div class="start-card">
+              <div class="start-heading">AI 모델을 선택하세요</div>
+              <div class="model-picker" role="radiogroup" aria-label="AI 모델 선택">
+                <button type="button" class="model-option active" data-model="alphago_zero" aria-checked="true">
+                  <span class="model-badge zero">ZERO</span>
+                  <span class="pick-title">AlphaGo Zero</span>
+                  <span class="pick-sub">Self-Play · MCTS 640</span>
+                </button>
+                <button type="button" class="model-option" data-model="alphago" aria-checked="false">
+                  <span class="model-badge v1">V1</span>
+                  <span class="pick-title">AlphaGo 1</span>
+                  <span class="pick-sub">SL·RL+가치망 · MCTS 240</span>
+                </button>
+              </div>
+              <div class="start-heading">돌 색상을 선택하세요</div>
+              <div class="color-picker" role="radiogroup" aria-label="돌 색상 선택">
+                <button type="button" class="color-option active" data-color="black" aria-checked="true">
+                  <span class="pick-stone black"></span>
+                  <span class="pick-title">흑돌</span>
+                  <span class="pick-sub">선공 · 렌주룰</span>
+                </button>
+                <button type="button" class="color-option" data-color="white" aria-checked="false">
+                  <span class="pick-stone white"></span>
+                  <span class="pick-title">백돌</span>
+                  <span class="pick-sub">후공 · 제한 없음</span>
+                </button>
+              </div>
+              <button type="button" id="btn-start-game" class="start-game-btn">게임 시작</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측 컴팩트 대국 HUD -->
+      <aside class="hud-panel">
+        <!-- AI 플레이어 카드 -->
+        <div id="card-ai" class="player-card">
+          <div class="player-row">
+            <div id="ai-avatar" class="stone-avatar white-avatar" aria-hidden="true"></div>
+            <div class="player-meta">
+              <div class="player-name-row">
+                <span id="ai-name" class="player-name">AlphaGo Zero</span>
+                <span id="ai-role-badge" class="role-badge white-badge">백 · 후공</span>
+              </div>
+              <div id="ai-status" class="player-status">대기 중</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI 형세 판단 바 -->
+        <div class="eval-card">
+          <div class="eval-header">
+            <span class="eval-label">AI 형세 판단</span>
+            <span id="eval-meta" class="eval-meta">0수</span>
+          </div>
+          <div class="eval-bar-track" aria-label="승률 게이지">
+            <div id="eval-bar-black" class="eval-bar-black" style="width: 50%;"></div>
+          </div>
+          <div class="eval-scores">
+            <span id="eval-black-pct" class="eval-pct black-pct">흑 50%</span>
+            <span id="eval-white-pct" class="eval-pct white-pct">백 50%</span>
+          </div>
+        </div>
+
+        <!-- 도전자 카드 -->
+        <div id="card-human" class="player-card">
+          <div class="player-row">
+            <div id="human-avatar" class="stone-avatar black-avatar" aria-hidden="true"></div>
+            <div class="player-meta">
+              <div class="player-name-row">
+                <span class="player-name">도전자</span>
+                <span id="human-role-badge" class="role-badge black-badge">흑 · 선공</span>
+              </div>
+              <div id="human-status" class="player-status">돌을 선택하고 시작하세요</div>
+            </div>
+            <div class="timer-pill" id="game-timer" title="대국 경과 시간">00:00</div>
+          </div>
+        </div>
+
+        <!-- 대국 컨트롤 -->
+        <div class="controls-grid">
+          <button id="btn-new-game" class="action-btn primary">
+            <span>게임 재시작</span>
+          </button>
+          <button id="btn-resign" class="action-btn danger" disabled>
+            <span>기권</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 대국 결과 오버레이 -->
+  <div id="result-modal" class="modal-backdrop result-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div id="result-stage" class="result-stage">
+      <div id="result-taunt" class="result-taunt hidden">
+        <img src="/res/win.png" alt="AI 승리" />
+      </div>
+      <h2 id="result-title" class="result-title">YOU WIN!</h2>
+      <div class="result-actions">
+        <button id="btn-result-review" class="action-btn">보드 보기</button>
+        <button id="btn-result-rematch" class="action-btn primary">다시 하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 렌주룰 안내 모달 -->
+  <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-card rules-card">
+      <div class="modal-header">
+        <h2 id="rules-title">15×15 렌주룰 안내</h2>
+        <button id="btn-rules-close" class="close-btn" aria-label="닫기">✕</button>
+      </div>
+      <div class="rules-body">
+        <div class="rule-item">
+          <div class="rule-dot black"></div>
+          <div>
+            <strong>흑돌 (선공)</strong>
+            <p>먼저 착수하며, 가로·세로·대각선으로 <strong>정확히 5목</strong>을 만들면 승리합니다.</p>
+          </div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-dot forbidden">✕</div>
+          <div>
+            <strong>흑돌 착수 제한 (3x3 · 4x4 · 6목 이상)</strong>
+            <p>흑은 <strong>3x3</strong>, <strong>4x4</strong>, <strong>6목 이상</strong> 자리에 둘 수 없습니다. 단, 정확히 5목이 완성되는 수는 예외로 승리합니다.</p>
+          </div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-dot white"></div>
+          <div>
+            <strong>백돌 (후공)</strong>
+            <p>백은 3x3·4x4·6목 제한이 없으며, <strong>5목 이상</strong>(6목 포함)을 완성하면 승리합니다.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-rules-ok" class="action-btn primary">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/audio.js"></script>
+  <script src="/board.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

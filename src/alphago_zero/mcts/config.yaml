@@ -1,0 +1,41 @@
+# AlphaGo Zero 스타일 15x15 렌주 MCTS 탐색 설정 (대국/추론용)
+
+# 단일 Dual-Head ResNet 체크포인트 경로
+checkpoint: checkpoints/alphago_zero/best.pt
+
+# 탐색 예산
+num_simulations: 400
+time_limit: null  # 초 단위 (예: 3.0). null이면 num_simulations 기준 종료
+
+# PUCT 및 온도 설정
+c_puct: 1.5
+policy_temperature: 1.0
+move_temperature: 0.0
+
+# 루트 Dirichlet 노이즈 (대국 시 비활성: 0.0)
+dirichlet_alpha: 0.15
+dirichlet_epsilon: 0.0
+
+# 전술 규칙: 즉승 / 상대 4 필수 방어 / 패배 확정 / VCF(연속 4) 필승 탐색
+tactics: true
+vcf_leaf_depth: 8       # 트리 말단 VCF 탐색 깊이 (공격 수 기준)
+vcf_leaf_budget: 300    # 말단 VCF 후보 시도 상한
+vcf_root_depth: 14      # 실제 착수 루트 VCF 탐색 깊이
+vcf_root_budget: 20000
+vct_root_depth: 4       # VCT(4·열린 3 위협) 필승 탐색 깊이 (루트 전용, 0이면 끔)
+vct_root_budget: 10000
+
+# 대국 전용 방어 필터 (선택 수가 상대 VCF/VCT 필승을 허용하면 안전한 차선 수로 교체)
+# 학습 Self-Play에는 적용되지 않음
+defense_filter: false
+defense_vcf_depth: 14
+defense_vcf_budget: 20000
+defense_vct_depth: 6
+defense_vct_budget: 200000
+defense_top_k: 10
+defense_full_scan: true
+
+# 실행 설정
+device: auto
+amp: true
+seed: null

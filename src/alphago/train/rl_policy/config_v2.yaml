@@ -1,0 +1,35 @@
+# 15x15 렌주 RL 정책 v2 학습 설정 (v2 SL에서 시작, 나머지는 v1과 동일)
+
+sl_checkpoint: checkpoints/alphago_v2/sl_policy/best.pt
+output_dir: checkpoints/alphago_v2/rl_policy
+
+# 자가 대국 및 학습 반복 설정
+iterations: 120
+games_per_iter: 192
+temperature: 1.0
+opponent_temperature: 1.0
+mini_batch_size: 256
+
+# 최적화 및 정규화 하이퍼파라미터 (BN eval 고정 + 안정적 저학습률)
+lr: 0.00003
+min_lr: 0.000005
+weight_decay: 0.0001
+grad_clip: 1.0
+use_color_baseline: true
+kl_coef: 0.01
+entropy_coef: 0.001
+
+# 상대 풀(Opponent Pool) 설정
+pool_add_interval: 10
+pool_max_size: 20
+
+# SL 정책 대비 주기적 평가 설정
+eval_interval: 10
+eval_games: 100
+eval_temperature: 0.5
+
+# 실행 설정
+device: auto
+amp: true
+seed: 42
+log_interval: 5

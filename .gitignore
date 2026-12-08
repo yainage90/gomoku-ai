@@ -1,0 +1,23 @@
+# Datasets & Checkpoints
+dataset/
+checkpoints/
+
+# Python / Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Compiled C extensions (auto-built from .c)
+*.so
+
+# Logs & TensorBoard
+runs/
+*.log
+
+# Local agent / cloud configs
+.agents/
+.aws/
+.claude/
+.codex/

@@ -1,0 +1,37 @@
+# 15x15 렌주 SL 정책 네트워크 v2 학습 설정 (RenjuNet + Gomocup 코퍼스, D4 증강, 모델은 v1과 동일)
+
+data_dir: dataset/corpus
+output_dir: checkpoints/alphago_v2/sl_policy
+
+# 상태 인코더
+history_len: 4
+include_forbidden: false
+
+# 모델 아키텍처
+channels: 128
+num_blocks: 8
+policy_head_channels: 2
+
+# 학습 하이퍼파라미터
+epochs: 20
+batch_size: 512
+lr: 0.001
+min_lr: 0.00001
+weight_decay: 0.0001
+label_smoothing: 0.0
+grad_clip: 1.0
+early_stop_patience: 3
+
+# 데이터셋 및 로더
+num_workers: 4
+min_move_idx: 0
+rated_only: false
+augment: true                 # 학습 국면마다 랜덤 D4 대칭
+extra_test_splits: [test_gomocup]
+
+# 실행 설정
+device: auto
+amp: true
+seed: 42
+log_interval: 200
+eval_test: true

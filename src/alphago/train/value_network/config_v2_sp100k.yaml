@@ -1,0 +1,49 @@
+# 15x15 렌주 Value Network v2 비교 실험: 자가대국 10만 판 (기준선 config_v2.yaml은 1.2만 판)
+
+data_dir: dataset/corpus
+selfplay_dir: dataset/selfplay_v2_100k
+output_dir: checkpoints/alphago_v2/value_network_sp100k
+
+# 백본 가중치 초기화 및 자가 대국 데이터 생성 설정
+init_trunk_checkpoint: checkpoints/alphago_v2/rl_policy/best.pt
+rl_checkpoint: checkpoints/alphago_v2/rl_policy/best.pt
+sl_checkpoint: checkpoints/alphago_v2/sl_policy/best.pt
+auto_generate_selfplay: false
+selfplay_train_games: 100000
+selfplay_val_games: 1000
+selfplay_batch_games: 256
+max_sl_opening_moves: 14
+rl_temperature: 0.7
+
+# 상태 인코더 설정
+history_len: 4
+include_forbidden: false
+
+# 모델 아키텍처 설정
+channels: 128
+num_blocks: 8
+value_head_channels: 1
+value_hidden_dim: 256
+
+# 데이터 샘플링 설정 (게임당 소수 국면 샘플링 + 8방향 대칭 증강)
+min_move_idx: 4
+positions_per_game_train: 1   # 자가대국 비중을 늘린 대신 판당 국면 수를 줄여 epoch 크기 유지
+positions_per_game_val: 2
+augment: true
+include_draws: true
+
+# 학습 하이퍼파라미터
+epochs: 30
+batch_size: 512
+lr: 0.0005
+min_lr: 0.00001
+weight_decay: 0.0005
+grad_clip: 1.0
+
+# 로더 및 실행 설정
+num_workers: 4
+device: auto
+amp: true
+seed: 42
+log_interval: 100
+eval_test: true

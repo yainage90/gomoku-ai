@@ -1,0 +1,39 @@
+# 기보 SL로 AlphaGo Zero DualHeadResNet 초기화 설정
+# 인코더/모델 항목은 src/alphago_zero/train/config.yaml과 반드시 같아야 가중치를 그대로 옮길 수 있음
+
+data_dir: dataset/corpus
+output_dir: checkpoints/alphago_zero_sl
+
+history_mode: compact
+history_steps: 8
+include_forbidden: true
+channels: 128
+num_blocks: 10
+policy_head_channels: 32
+value_head_channels: 32
+value_hidden_dim: 256
+
+# 데이터
+value_positions_per_game: 8      # 판당 평균 value 타깃 국면 수 (같은 판 국면 간 상관 → 과적합 방지)
+source_repeat:
+  gomocup: 3                     # 판 수는 적지만 최상위 AI 대국이라 업샘플링
+gomocup_min_elo_quantile: 0.0    # >0이면 해당 연도 Elo 분위수 미만 엔진의 수는 policy 타깃에서 제외
+num_workers: 6
+
+# 최적화
+epochs: 12
+batch_size: 512
+lr: 0.001
+min_lr: 0.00001
+warmup_steps: 1000
+weight_decay: 0.0001
+value_loss_weight: 0.25          # AlphaGo처럼 value 과적합을 막기 위해 낮게
+label_smoothing: 0.0
+grad_clip: 1.0
+early_stop_patience: 3
+
+device: auto
+amp: true
+compile: false                   # torch 2.15 + RTX 5050(sm_120)에서 inductor backward가 NaN 기울기를 만들어 끔
+seed: 42
+log_interval: 500
